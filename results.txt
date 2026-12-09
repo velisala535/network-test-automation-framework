@@ -1,0 +1,9 @@
+$ python3 validate.py degraded
+PASS | branch-a | OSPF FULL | all required entries present
+FAIL | branch-a | Required routes | missing 10.20.0.0/24
+Exit: 1
+
+$ python3 validate.py recovered
+PASS | branch-a | OSPF FULL | all required entries present
+PASS | branch-a | Required routes | all required entries present
+Exit: 0

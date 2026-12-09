@@ -1,15 +1,30 @@
-# network-test-automation-framework
-Python scripts for collecting network performance data and automating validation checks
-# Network Test Automation Framework
+# Post-change routing validation
 
-At DXC Technology, I used Python to automate repetitive network validation tasks and built a dashboard to help engineers review infrastructure performance in one place.
+Can a branch pass its OSPF check while losing a required route?
 
-## What I built
+## Run locally
 
-- Python scripts to collect and analyze network performance data.
-- Automated checks for validation tasks that engineers previously performed manually.
-- A centralized dashboard to review the collected data during troubleshooting.
+Open Command Prompt inside this lab folder and run each line separately. Python 3 is the only dependency. On Linux or macOS use `python3` instead of `py -3`.
 
-## Result
+```bat
+py -3 validate.py degraded
+py -3 validate.py recovered
+```
 
-Average completion time for troubleshooting and validation tasks fell by 40% compared with the manual baseline.
+## Scenario and decision
+
+Both neighbors stay FULL and the number of routes stays constant. A different route replaces the required prefix. The recovered fixture should pass every check. Exit codes are 0 for acceptance, 1 for a failed check and 2 for an input error. See [verified output](results.txt) for both runs.
+
+## Inputs
+
+- `intent.json` holds the expected state or acceptance criteria.
+- `degraded/branch-a-neighbors.txt` and `recovered/branch-a-neighbors.txt` are synthetic observations.
+- `degraded/branch-a-routes.txt` and `recovered/branch-a-routes.txt` are synthetic observations.
+
+## Try a variation
+
+Change one FULL state to 2WAY in a copy of the recovered snapshot. Predict which check will fail.
+
+## Scope
+
+Independent offline portfolio lab with synthetic data. The parser supports the illustrated single-line Cisco-style IPv4 OSPF output. Presence in the routing table does not prove end-to-end delivery. Results describe the lab only.
