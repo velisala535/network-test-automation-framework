@@ -1,0 +1,2 @@
+FAIL | branch-a | OSPF FULL | missing 10.0.0.1
+PASS | branch-a | Required routes | all required entries present
