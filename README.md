@@ -1,7 +1,18 @@
 # Post-change routing validation
 
-Can a branch pass its OSPF check while losing a required route?
+## What the validator caught
 
+This offline Python lab checks two things independently: whether the expected
+OSPF neighbors reached FULL state and whether the required routes are present.
+
+| Scenario | OSPF neighbors | Required routes | Saved output |
+|---|---|---|---|
+| Healthy baseline | PASS | PASS | [Baseline result](results.txt) |
+| Required route missing | PASS | FAIL — 10.20.0.0/24 missing | [Route test](results.txt) |
+| Neighbor below FULL | FAIL — 10.0.0.1 in 2WAY | PASS | [Neighbor test](neighbor-degraded/result.txt) |
+
+In the missing-route scenario, the route count stayed the same. Checking for
+the exact required prefix caught a change that counting routes would have missed.
 ## Run locally
 
 Open Command Prompt inside this lab folder and run each line separately. Python 3 is the only dependency. On Linux or macOS use `python3` instead of `py -3`.
