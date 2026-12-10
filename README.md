@@ -12,7 +12,7 @@ py -3 validate.py recovered
 ```
 
 ## Scenario and decision
-
+In a second test, I changed the simulated OSPF neighbor `10.0.0.1` from `FULL/DR` to `2WAY/DR`. The validator flagged that neighbor, and the required routes still passed. [View the saved test output](neighbor-degraded/result.txt).
 Both neighbors stay FULL and the number of routes stays constant. A different route replaces the required prefix. The recovered fixture should pass every check. Exit codes are 0 for acceptance, 1 for a failed check and 2 for an input error. See [verified output](results.txt) for both runs.
 
 ## Inputs
