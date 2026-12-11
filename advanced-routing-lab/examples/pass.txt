@@ -1,0 +1,5 @@
+PASS | branch-a | OSPF | 10.0.0.1 | UNCHANGED STATUS
+PASS | branch-a | OSPF | 10.0.0.2 | UNCHANGED STATUS
+PASS | branch-a | BGP | 192.0.2.1 | UNCHANGED STATUS
+PASS | branch-a | BGP | 192.0.2.2 | UNCHANGED STATUS
+Summary | 4 passed | 0 failed

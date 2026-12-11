@@ -1,0 +1,5 @@
+FAIL | branch-a | OSPF | 10.0.0.1 | REGRESSION
+PASS | branch-a | OSPF | 10.0.0.2 | UNCHANGED STATUS
+FAIL | branch-a | BGP | 192.0.2.1 | REGRESSION
+FAIL | branch-a | BGP | 192.0.2.2 | REGRESSION
+Summary | 1 passed | 3 failed

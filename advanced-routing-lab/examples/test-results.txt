@@ -1,0 +1,12 @@
+.............                                                            [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.5-final-0 ________________
+
+Name         Stmts   Miss  Cover   Missing
+------------------------------------------
+collect.py      17      8    53%   16-22, 26
+routing.py      88      7    92%   21, 25, 38, 44, 50, 68, 118
+------------------------------------------
+TOTAL          105     15    86%
+Required test coverage of 80% reached. Total coverage: 85.71%
+13 passed in 0.14s

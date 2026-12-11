@@ -1,0 +1,17 @@
+---
+- name: Collect read-only routing observations
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read OSPF and BGP tables
+      cisco.ios.ios_command:
+        commands:
+          - show ip ospf neighbor
+          - show ip bgp summary
+      register: observations
+    - name: Save a snapshot per device on the control host
+      ansible.builtin.copy:
+        content: "{{ {inventory_hostname: {'ospf': observations.stdout[0], 'bgp': observations.stdout[1]}} | to_nice_json }}"
+        dest: "{{ playbook_dir }}/{{ inventory_hostname }}-snapshot.json"
+        mode: '0600'
+      delegate_to: localhost

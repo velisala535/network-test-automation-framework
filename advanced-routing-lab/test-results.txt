@@ -1,0 +1,44 @@
+============================= test session starts =============================
+platform win32 -- Python 3.15.2, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\LAPTOP\AppData\Local\Python\pythoncore-3.15-64\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\LAPTOP\Downloads\project1-advanced-routing-upgrade\advanced-routing-lab
+plugins: cov-7.1.0
+collecting ... collected 24 items
+
+tests/test_coverage_gaps.py::test_malformed_ospf_row PASSED              [  4%]
+tests/test_coverage_gaps.py::test_invalid_ospf_neighbor[duplicate] PASSED [  8%]
+tests/test_coverage_gaps.py::test_invalid_ospf_neighbor[unknown-state] PASSED [ 12%]
+tests/test_coverage_gaps.py::test_duplicate_bgp_neighbor PASSED          [ 16%]
+tests/test_coverage_gaps.py::test_unknown_bgp_state PASSED               [ 20%]
+tests/test_coverage_gaps.py::test_empty_or_invalid_intent[intent0] PASSED [ 25%]
+tests/test_coverage_gaps.py::test_empty_or_invalid_intent[None] PASSED   [ 29%]
+tests/test_coverage_gaps.py::test_intent_without_checks PASSED           [ 33%]
+tests/test_coverage_gaps.py::test_routing_script_entrypoint PASSED       [ 37%]
+tests/test_coverage_gaps.py::test_collector_script_entrypoint[False] PASSED [ 41%]
+tests/test_coverage_gaps.py::test_collector_script_entrypoint[True] PASSED [ 45%]
+tests/test_routing.py::test_healthy PASSED                               [ 50%]
+tests/test_routing.py::test_regression PASSED                            [ 54%]
+tests/test_routing.py::test_recovered PASSED                             [ 58%]
+tests/test_routing.py::test_missing_device PASSED                        [ 62%]
+tests/test_routing.py::test_bad_header[parse_ospf] PASSED                [ 66%]
+tests/test_routing.py::test_bad_header[parse_bgp] PASSED                 [ 70%]
+tests/test_routing.py::test_bad_row PASSED                               [ 75%]
+tests/test_routing.py::test_invalid_policy PASSED                        [ 79%]
+tests/test_routing.py::test_html_escaping PASSED                         [ 83%]
+tests/test_routing.py::test_cli[after-pass-0] PASSED                     [ 87%]
+tests/test_routing.py::test_cli[after-fail-1] PASSED                     [ 91%]
+tests/test_routing.py::test_cli[missing-2] PASSED                        [ 95%]
+tests/test_routing.py::test_netmiko_mock PASSED                          [100%]
+
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.15.2-final-0 _______________
+
+Name         Stmts   Miss  Cover   Missing
+------------------------------------------
+collect.py      17      0   100%
+routing.py      88      0   100%
+------------------------------------------
+TOTAL          105      0   100%
+Coverage HTML written to dir htmlcov
+Required test coverage of 100% reached. Total coverage: 100.00%
+============================= 24 passed in 0.34s ==============================
