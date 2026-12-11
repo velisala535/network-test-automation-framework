@@ -1,0 +1,27 @@
+name: routing-repro
+
+topology:
+  defaults:
+    kind: frr
+    image: quay.io/frrouting/frr:containerlab-10.7.1
+
+  nodes:
+    r1:
+      startup-config: configs/r1.conf
+      daemons:
+        - ospfd
+
+    r2:
+      startup-config: configs/r2.conf
+      daemons:
+        - ospfd
+        - bgpd
+
+    r3:
+      startup-config: configs/r3.conf
+      daemons:
+        - bgpd
+
+  links:
+    - endpoints: ["r1:eth1", "r2:eth1"]
+    - endpoints: ["r2:eth2", "r3:eth1"]

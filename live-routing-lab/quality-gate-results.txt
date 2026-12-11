@@ -1,0 +1,18 @@
+=== NETWORK AUTOMATION QUALITY GATE ===
+test_bgp_failure_detection (test_live_validate.NetworkValidationTests.test_bgp_failure_detection) ... ok
+test_healthy_baseline (test_live_validate.NetworkValidationTests.test_healthy_baseline) ... ok
+test_post_recovery (test_live_validate.NetworkValidationTests.test_post_recovery) ... ok
+test_reproducible_deployment (test_live_validate.NetworkValidationTests.test_reproducible_deployment) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.029s
+
+OK
+Name               Stmts   Miss Branch BrPart  Cover   Missing
+--------------------------------------------------------------
+live_validate.py      52      0     10      0   100%
+--------------------------------------------------------------
+TOTAL                 52      0     10      0   100%
+Wrote HTML report to htmlcov/index.html
+Wrote JSON report to coverage.json
+=== QUALITY GATE: PASS ===
