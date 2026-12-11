@@ -31,7 +31,7 @@ The validator requires only Python 3. On Linux/macOS use `python3` instead of `p
 
 The degraded scenario contains an OSPF neighbor in 2WAY, a BGP neighbor in Active, and an established BGP session with insufficient received prefixes. In the compliant scenario, one BGP prefix count decreases from 8 to 6 but remains above its policy minimum of 5. A count change alone is not a failure.
 
-[Passing report](examples/pass.html) · [Regression report](examples/fail.html) · [Local test log](examples/test-results.txt)
+[Passing report](examples/pass.html) · [Regression report](examples/fail.html) · [Latest test results — 24 passed](test-results.txt)
 
 Exit codes: `0` all post-change checks pass; `1` at least one fails; `2` malformed/missing input or report write failure. Before and after observations are compared against the same explicit policy. A regression means a previously passing check fails; recovery means the opposite.
 
