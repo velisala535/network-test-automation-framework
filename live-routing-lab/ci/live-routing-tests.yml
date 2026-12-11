@@ -1,0 +1,53 @@
+name: Live Network Assurance CI
+
+on:
+  push:
+    paths:
+      - 'live-routing-lab/**'
+      - '.github/workflows/live-routing-tests.yml'
+  pull_request:
+    paths:
+      - 'live-routing-lab/**'
+      - '.github/workflows/live-routing-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  network-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: live-routing-lab
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Configure Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+
+      - name: Install testing dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Execute network assurance quality gate
+        run: |
+          set -o pipefail
+          bash quality_gate.sh 2>&1 | tee quality-gate-results.txt
+
+      - name: Upload engineering reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: network-assurance-reports
+          path: |
+            live-routing-lab/htmlcov/
+            live-routing-lab/coverage.json
+            live-routing-lab/coverage-results.txt
+            live-routing-lab/quality-gate-results.txt
+          retention-days: 30

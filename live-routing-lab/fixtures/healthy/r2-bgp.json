@@ -1,0 +1,45 @@
+{
+  "ipv4Unicast": {
+    "routerId": "10.255.0.2",
+    "as": 65001,
+    "vrfId": 0,
+    "vrfName": "default",
+    "tableVersion": 7,
+    "ribCount": 3,
+    "ribMemory": 480,
+    "peerCount": 1,
+    "peerMemory": 23528,
+    "peers": {
+      "10.0.23.2": {
+        "hostname": "r3",
+        "domainname": "localdomain",
+        "softwareVersion": "n/a",
+        "remoteAs": 65002,
+        "localAs": 65001,
+        "version": 4,
+        "msgRcvd": 52,
+        "msgSent": 57,
+        "tableVersion": 7,
+        "outq": 0,
+        "inq": 0,
+        "peerUptime": "00:25:29",
+        "peerUptimeMsec": 1529000,
+        "peerUptimeEstablishedEpoch": 1796972384,
+        "pfxRcd": 1,
+        "pfxSnt": 2,
+        "state": "Established",
+        "peerState": "OK",
+        "connectionsEstablished": 3,
+        "connectionsDropped": 2,
+        "idType": "ipv4"
+      }
+    },
+    "failedPeers": 0,
+    "displayedPeers": 1,
+    "totalPeers": 1,
+    "dynamicPeers": 0,
+    "bestPath": {
+      "multiPathRelax": "false"
+    }
+  }
+}

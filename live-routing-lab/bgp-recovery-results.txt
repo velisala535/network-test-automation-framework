@@ -1,0 +1,5 @@
+BGP baseline: PASS
+BGP route withdrawal: PASS
+BGP recovery: PASS
+Recovery time: 2.585 seconds
+Recovery time: 2584.6 ms

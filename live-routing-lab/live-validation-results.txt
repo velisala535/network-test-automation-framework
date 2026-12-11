@@ -1,0 +1,22 @@
+
+=== LIVE NETWORK VALIDATION ===
+
+[PASS] R1 OSPF neighbor 10.255.0.2
+[PASS] R2 OSPF neighbor 10.255.0.1
+[PASS] R2 BGP peer AS 65002
+[PASS] R3 BGP peer AS 65001
+[PASS] R1 route 10.255.0.2/32
+[PASS] R1 route 10.255.0.3/32
+[PASS] R2 route 10.255.0.1/32
+[PASS] R2 route 10.255.0.3/32
+[PASS] R3 route 10.255.0.1/32
+[PASS] R3 route 10.255.0.2/32
+[PASS] 10.255.0.1 -> 10.255.0.3
+[PASS] 10.255.0.3 -> 10.255.0.1
+
+=== VALIDATION SUMMARY ===
+Total checks: 12
+Passed: 12
+Failed: 0
+Success rate: 100.00%
+Overall: PASS

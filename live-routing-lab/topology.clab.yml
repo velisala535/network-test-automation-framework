@@ -1,0 +1,24 @@
+name: routing-lab
+
+topology:
+  defaults:
+    kind: frr
+    image: quay.io/frrouting/frr:containerlab-10.7.1
+
+  nodes:
+    r1:
+      daemons:
+        - ospfd
+
+    r2:
+      daemons:
+        - ospfd
+        - bgpd
+
+    r3:
+      daemons:
+        - bgpd
+
+  links:
+    - endpoints: ["r1:eth1", "r2:eth1"]
+    - endpoints: ["r2:eth2", "r3:eth1"]

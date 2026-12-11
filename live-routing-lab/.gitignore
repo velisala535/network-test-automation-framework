@@ -1,0 +1,21 @@
+
+# Python runtime and cache files
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Generated coverage artifacts
+.coverage
+.coverage.*
+htmlcov/
+
+# Generated Containerlab directories
+/clab-*/
+
+# Credentials and private keys
+.env
+.env.*
+*.pem
+*.key
+*.p12

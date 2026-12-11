@@ -1,0 +1,9 @@
+PING 10.255.0.3 (10.255.0.3) from 10.255.0.1: 56 data bytes
+64 bytes from 10.255.0.3: seq=0 ttl=63 time=0.257 ms
+64 bytes from 10.255.0.3: seq=1 ttl=63 time=0.136 ms
+64 bytes from 10.255.0.3: seq=2 ttl=63 time=0.124 ms
+64 bytes from 10.255.0.3: seq=3 ttl=63 time=0.400 ms
+
+--- 10.255.0.3 ping statistics ---
+4 packets transmitted, 4 packets received, 0% packet loss
+round-trip min/avg/max = 0.124/0.229/0.400 ms

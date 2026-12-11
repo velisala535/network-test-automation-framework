@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Assurance Dashboard</title>
+<style>
+* {box-sizing:border-box}
+body {background:#0b1220;color:#e2e8f0;
+font-family:Arial,sans-serif;padding:30px;margin:0}
+main {max-width:1200px;margin:auto}
+h1 {margin-bottom:8px}
+h2 {margin-top:35px}
+p {color:#94a3b8}
+.cards {display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;margin:25px 0}
+.card {background:#111c2e;padding:22px;
+border:1px solid #334155;border-radius:12px}
+.card h1 {font-size:42px;color:#38bdf8}
+.bar {background:#ef4444;height:10px;
+border-radius:8px;overflow:hidden}
+.green {background:#22c55e;height:100%}
+table {width:100%;border-collapse:collapse;
+background:#111c2e}
+th,td {padding:13px;text-align:left;
+border-bottom:1px solid #334155}
+th {color:#38bdf8}
+.pass {color:#4ade80;font-weight:bold}
+.fail {color:#f87171;font-weight:bold}
+footer {margin-top:30px;color:#94a3b8}
+</style>
+</head>
+<body>
+<main>
+<h1>Live Network Assurance Dashboard</h1>
+<p>Jayanth Velisala | Network Automation & NetDevOps</p>
+<p>FRRouting | Containerlab | Docker | Python | Linux</p>
+
+<div class="cards">
+    <div class="card">
+      <h3>Healthy Baseline</h3>
+      <h1>12/12</h1>
+      <p>100.00% healthy</p>
+      <div class="bar">
+        <div class="green" style="width:100.0%"></div>
+      </div>
+      <p>12 passed | 0 failed</p>
+    </div>
+    
+    <div class="card">
+      <h3>BGP Failure</h3>
+      <h1>4/12</h1>
+      <p>33.33% healthy</p>
+      <div class="bar">
+        <div class="green" style="width:33.33333333333333%"></div>
+      </div>
+      <p>4 passed | 8 failed</p>
+    </div>
+    
+    <div class="card">
+      <h3>Post-Recovery</h3>
+      <h1>12/12</h1>
+      <p>100.00% healthy</p>
+      <div class="bar">
+        <div class="green" style="width:100.0%"></div>
+      </div>
+      <p>12 passed | 0 failed</p>
+    </div>
+    </div>
+
+<h2>Network Regression Validation Matrix</h2>
+<table>
+<tr>
+<th>Engineering Check</th>
+<th>Baseline</th>
+<th>BGP Failure</th>
+<th>Recovered</th>
+</tr>
+<tr><td>R1 OSPF neighbor 10.255.0.2</td><td class="pass">PASS</td><td class="pass">PASS</td><td class="pass">PASS</td></tr><tr><td>R2 OSPF neighbor 10.255.0.1</td><td class="pass">PASS</td><td class="pass">PASS</td><td class="pass">PASS</td></tr><tr><td>R2 BGP peer AS 65002</td><td class="pass">PASS</td><td class="fail">FAIL</td><td class="pass">PASS</td></tr><tr><td>R3 BGP peer AS 65001</td><td class="pass">PASS</td><td class="fail">FAIL</td><td class="pass">PASS</td></tr><tr><td>R1 route 10.255.0.2/32</td><td class="pass">PASS</td><td class="pass">PASS</td><td class="pass">PASS</td></tr><tr><td>R1 route 10.255.0.3/32</td><td class="pass">PASS</td><td class="fail">FAIL</td><td class="pass">PASS</td></tr><tr><td>R2 route 10.255.0.1/32</td><td class="pass">PASS</td><td class="pass">PASS</td><td class="pass">PASS</td></tr><tr><td>R2 route 10.255.0.3/32</td><td class="pass">PASS</td><td class="fail">FAIL</td><td class="pass">PASS</td></tr><tr><td>R3 route 10.255.0.1/32</td><td class="pass">PASS</td><td class="fail">FAIL</td><td class="pass">PASS</td></tr><tr><td>R3 route 10.255.0.2/32</td><td class="pass">PASS</td><td class="fail">FAIL</td><td class="pass">PASS</td></tr><tr><td>10.255.0.1 -&gt; 10.255.0.3</td><td class="pass">PASS</td><td class="fail">FAIL</td><td class="pass">PASS</td></tr><tr><td>10.255.0.3 -&gt; 10.255.0.1</td><td class="pass">PASS</td><td class="fail">FAIL</td><td class="pass">PASS</td></tr>
+</table>
+
+<h2>Engineering Scope</h2>
+<p>OSPF adjacency, eBGP peering, route redistribution,
+RIB/FIB validation, fault injection and end-to-end
+connectivity.</p>
+
+<p>Red results represent unhealthy network checks
+during the intentional failure scenario.</p>
+
+<footer>
+Evidence: evidence/regression-ZOBlKY<br>
+Generated: 2026-12-11T07:28:59.456034+00:00<br>
+Source: Recorded live virtual-router validation results
+</footer>
+</main>
+</body>
+</html>
