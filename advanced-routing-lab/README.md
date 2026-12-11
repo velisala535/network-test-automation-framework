@@ -39,7 +39,7 @@ Exit codes: `0` all post-change checks pass; `1` at least one fails; `2` malform
 
 ```bat
 py -3 -m pip install -r requirements-dev.txt
-py -3 -m pytest -q --cov=routing --cov=collect --cov-report=term-missing --cov-fail-under=80
+py -3 -m pytest -q --cov=routing --cov=collect --cov-report=term-missing --cov-fail-under=100
 ```
 
 The tests cover healthy and degraded snapshots, recovery, missing device, malformed output, invalid policy, safe HTML escaping, CLI exit codes and mocked SSH collection. The optional GitHub Actions workflow at the repository root runs this suite and generates sample reports as artifacts after it is installed. The original lab and its CI remain separate.
