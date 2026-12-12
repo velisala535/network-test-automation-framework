@@ -1,397 +1,106 @@
-# Network Automation & Live Network Assurance Framework
+# Network Test Automation Framework
 
-### Network Engineering | NetDevOps | Infrastructure Automation | Network Reliability
+I built a three-router lab to answer a practical question. When a BGP session comes back up, can traffic cross the network again?
 
-![Python](https://img.shields.io/badge/Python-Automation-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Linux](https://img.shields.io/badge/Linux-Infrastructure-FCC624?style=for-the-badge&logo=linux&logoColor=black)
-![Docker](https://img.shields.io/badge/Docker-Containerized_Lab-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![BGP](https://img.shields.io/badge/BGP-Routing-0052CC?style=for-the-badge)
-![OSPF](https://img.shields.io/badge/OSPF-Routing-009688?style=for-the-badge)
-![Coverage](https://img.shields.io/badge/Live_Validator_Coverage-100%25-brightgreen?style=for-the-badge)
+My Python validator checks OSPF neighbors, BGP sessions, routes and end-to-end reachability. **One BGP shutdown triggered eight failed checks. After recovery, all 12 checks passed.**
 
 [![Network Automation CI](https://github.com/velisala535/network-test-automation-framework/actions/workflows/routing-tests.yml/badge.svg?branch=main)](https://github.com/velisala535/network-test-automation-framework/actions/workflows/routing-tests.yml)
-
 [![Live Network Assurance CI](https://github.com/velisala535/network-test-automation-framework/actions/workflows/live-routing-tests.yml/badge.svg?branch=main)](https://github.com/velisala535/network-test-automation-framework/actions/workflows/live-routing-tests.yml)
 
----
+[Run the tests](#run-the-tests) · [Inspect the validator](live-routing-lab/live_validate.py) · [View the lab results](live-routing-lab/live-validation-results.txt)
 
-## Executive Overview
-
-An independent, reproducible network engineering and automation framework demonstrating automated routing validation, infrastructure provisioning, network regression testing, routing policy enforcement, fault injection, recovery benchmarking, and continuous integration.
-
-The framework combines Python-based network automation, live virtual routing infrastructure, structured network telemetry, deterministic regression testing, and automated engineering quality gates.
-
-Designed to demonstrate practical capabilities relevant to:
-
-- Network Engineering
-- Network Automation Engineering
-- Network Infrastructure Engineering
-- Network Reliability Engineering
-- Network Development Engineering
-- Data Center Networking
-- Site Reliability Engineering
-- NetDevOps and Infrastructure Automation
-
----
-
-## Engineering Achievements
-
-| Engineering Metric | Verified Result |
-|---|---:|
-| Healthy live network validation | 12/12 PASS |
-| Expected network failures detected | 8/8 |
-| Post-recovery network validation | 12/12 PASS |
-| Reproducible infrastructure validation | 12/12 PASS |
-| Advanced routing regression tests | 24/24 PASS |
-| Live validator regression tests | 4/4 PASS |
-| Advanced routing statement coverage | 100% |
-| Live validator statement coverage | 100% |
-| Live validator measured branch coverage | 100% |
-| Permanent network test fixtures | 36 |
-| Virtual routers across two lab deployments | 6 |
-| Observed OSPF recovery | 15.549 seconds |
-| Observed BGP recovery | 2.585 seconds |
-| Pull request CI checks | 6/6 PASS |
-| Post-merge CI workflows | 2/2 PASS |
-
-Recovery timings represent individual controlled lab observations, not production performance benchmarks.
-
----
-
-## Network Architecture
+## What broke when BGP went down?
 
 ```mermaid
 flowchart LR
-    R1["R1 - OSPF Router
-    10.255.0.1"]
-
-    R2["R2 - Border Router
-    AS 65001
-    10.255.0.2"]
-
-    R3["R3 - BGP Router
-    AS 65002
-    10.255.0.3"]
-
-    R1 <-->|OSPF Area 0| R2
-    R2 <-->|eBGP| R3
-
-    R1 --> V[Python Network Validator]
-    R2 --> V
-    R3 --> V
-
-    V --> T[Regression Testing]
-    T --> Q[Coverage Quality Gate]
-    Q --> D[Engineering Dashboard]
+    R1["R1 · 10.255.0.1"] <-->|OSPF area 0| R2["R2 · AS 65001"]
+    R2 <-->|eBGP| R3["R3 · AS 65002"]
 ```
 
-The border router implements policy-controlled bidirectional redistribution between OSPF and BGP, including route maps and prefix filtering.
+R2 redistributes routes between OSPF and BGP using route maps and prefix filters. When I shut down the R2–R3 BGP session, R1 and R2 remained OSPF neighbors, but R1 lost its route to R3. A healthy OSPF adjacency alone would have missed the outage.
 
----
+| Recorded scenario | Passed | Failed |
+|---|---:|---:|
+| Healthy baseline | 12 | 0 |
+| R2–R3 BGP session shut down | 4 | 8 |
+| After recovery | 12 | 0 |
+| Second deployment from saved configurations | 12 | 0 |
 
-## Project Portfolio
+The [regression test](live-routing-lab/test_live_validate.py) checks exactly which results changed.
 
-### 01. Baseline Routing Validation
+- **2 BGP checks** failed because both routers lost their peer.
+- **4 route checks** failed. R1 and R2 lost the route to R3's loopback. R3 lost the routes to both R1 and R2 loopbacks.
+- **2 ping checks** failed between R1 and R3, one in each direction.
 
-Offline Python-based network validation framework for post-change routing acceptance testing.
+This topology has a single path. The exercise measures restoration after an outage. Testing uninterrupted service during a failure would require a redundant path.
 
-**Capabilities:**
+[Router configurations](live-routing-lab/configs/) · [Containerlab topology](live-routing-lab/topology.repro.clab.yml) · [Captured scenarios](live-routing-lab/fixtures/) · [Second deployment results](live-routing-lab/reproducibility-results.txt)
 
-- OSPF neighbor-state validation
-- Exact-prefix routing table verification
-- Required-route regression detection
-- Intent-based network validation
-- Automated PASS/FAIL decisions
-- Deterministic exit-code handling
+## How I measured recovery
 
-[View baseline validation results](results.txt)
+**BGP · 2.585 seconds in one run.** After confirming route withdrawal, the [Python timer](live-routing-lab/bgp_recovery.py) starts immediately before re-enabling the neighbor on R2. It stops when R2 sees the BGP route to `10.255.0.3/32` and a ping from R2's loopback to R3's loopback succeeds. The script waits 0.5 seconds between unsuccessful attempts. The [recorded time](live-routing-lab/bgp-recovery-results.txt) includes command execution and polling delays.
 
----
+That timer covers R2 to R3. The separate 12-check validation also tests R1 to R3 in both directions.
 
-### 02. Advanced Routing Automation Framework
+**OSPF · 15.549 seconds in one interactive test.** The [lab notes](live-routing-lab/README.md) document this observation. The two runs used different methods, so they cannot establish which protocol recovers faster or predict production availability.
 
-An offline-first automation framework supporting pre-change and post-change network acceptance testing.
+## Run the tests
 
-**Capabilities:**
+### Replay captured results offline
 
-- BGP session-state validation
-- OSPF adjacency verification
-- BGP minimum-prefix policy validation
-- Pre-change and post-change comparison
-- Automated regression detection
-- Network recovery verification
-- HTML engineering reports
-- Mock-tested Netmiko SSH collection
-- Example Ansible collection playbook
-- Pytest-based software testing
-
-**Recorded results:**
-
-- 24 automated tests passed
-- 105 statements covered
-- 100% statement coverage across routing.py and collect.py
-
-[Explore Advanced Routing Lab](advanced-routing-lab/)
-
-[View Advanced Test Results](advanced-routing-lab/test-results.txt)
-
-[View Passing Report](advanced-routing-lab/examples/pass.html)
-
-[View Regression Report](advanced-routing-lab/examples/fail.html)
-
----
-
-### 03. Live Network Assurance Lab
-
-A reproducible, containerized routing environment implementing live OSPF and eBGP protocols using Containerlab, Docker, and FRRouting.
-
-**Capabilities:**
-
-- Containerized network infrastructure
-- Configuration-driven network provisioning
-- Infrastructure as Code
-- OSPF adjacency and LSDB validation
-- BGP peering and AS-path verification
-- Inbound and outbound prefix filtering
-- Route-map implementation
-- Bidirectional protocol redistribution
-- Control-plane failure detection
-- Data-plane reachability verification
-- Route withdrawal and restoration
-- Automated BGP recovery benchmarking
-- Structured JSON network telemetry
-- Captured network regression fixtures
-- Automated software coverage enforcement
-- HTML network assurance dashboard
-
-[Explore Live Network Assurance Lab](live-routing-lab/)
-
----
-
-## Network Regression & Failure Analysis
-
-| Network Scenario | Passed | Failed | Outcome |
-|---|---:|---:|---|
-| Healthy baseline | 12 | 0 | PASS |
-| Intentional BGP failure | 4 | 8 | Expected failure detected |
-| Post-recovery | 12 | 0 | PASS |
-| Independent reproducible deployment | 12 | 0 | PASS |
-
-The intentional failure scenario verifies whether the automation framework correctly detects:
-
-- BGP adjacency loss
-- Required route withdrawal
-- Routing protocol dependencies
-- End-to-end connectivity failure
-- Network restoration following recovery
-
-All eight expected failed checks were detected.
-
----
-
-## Automation & CI/CD Architecture
-
-```mermaid
-flowchart LR
-    A[Network Configuration] --> B[Containerlab Deployment]
-    B --> C[Live Network Validation]
-    C --> D[Structured Network Evidence]
-    D --> E[Regression Fixtures]
-    E --> F[Automated Software Tests]
-    F --> G[Coverage Quality Gate]
-    G --> H[GitHub Actions]
-    H --> I[Engineering Artifacts]
-```
-
-### Continuous Integration
-
-The repository implements automated GitHub Actions workflows for:
-
-- Baseline routing validation
-- Advanced BGP and OSPF regression testing
-- Live validator fixture-based regression testing
-- Automated Python dependency installation
-- Code coverage enforcement
-- Automated quality gates
-- CI failure propagation
-- HTML and JSON artifact generation
-
-CI executes offline software regression tests using captured network fixtures. Live router validation is performed separately in the containerized lab.
-
-[Live Network Assurance CI Results](https://github.com/velisala535/network-test-automation-framework/actions/runs/48749368636)
-
-[Network Automation CI Results](https://github.com/velisala535/network-test-automation-framework/actions/runs/48749368735)
-
-[Merged Engineering Pull Request](https://github.com/velisala535/network-test-automation-framework/pull/1)
-
----
-
-## Technology Stack
-
-| Domain | Technologies |
-|---|---|
-| Programming | Python, Bash |
-| Routing Protocols | BGP, OSPF, TCP/IP, IPv4 |
-| Network Automation | Python, Netmiko, Ansible examples |
-| Infrastructure | Docker, Containerlab, FRRouting |
-| Operating Systems | Linux, Ubuntu, WSL2 |
-| Network Policies | Prefix Lists, Route Maps, Redistribution |
-| Network Telemetry | JSON, CLI Output, ICMP |
-| Software Testing | Pytest, Unittest, Mocking |
-| Quality Assurance | Coverage.py, Regression Testing |
-| Configuration Management | YAML, JSON, Startup Configurations |
-| DevOps | Git, GitHub, GitHub Actions, CI/CD |
-| Reporting | HTML Dashboards, Engineering Artifacts |
-
----
-
-## Engineering Evidence
-
-| Evidence | Link |
-|---|---|
-| Live network validation | [12/12 Results](live-routing-lab/live-validation-results.txt) |
-| BGP recovery benchmark | [Recovery Results](live-routing-lab/bgp-recovery-results.txt) |
-| Infrastructure reproducibility | [Deployment Results](live-routing-lab/reproducibility-results.txt) |
-| Software regression testing | [Test Results](live-routing-lab/software-test-results.txt) |
-| Code coverage | [Coverage Report](live-routing-lab/coverage-results.txt) |
-| Automated quality gate | [Quality Gate](live-routing-lab/quality-gate-results.txt) |
-| Network assurance dashboard | [HTML Dashboard](live-routing-lab/network-assurance-dashboard.html) |
-| Captured test fixtures | [Network Fixtures](live-routing-lab/fixtures/) |
-| Router configurations | [FRRouting Configurations](live-routing-lab/configs/) |
-| Network topology | [Containerlab Topology](live-routing-lab/topology.repro.clab.yml) |
-| CI/CD configuration | [GitHub Actions Workflow](.github/workflows/live-routing-tests.yml) |
-
-The HTML dashboard can be downloaded and opened in a local web browser.
-
----
-
-## Quick Start
-
-### Clone the Repository
+Use Python 3 and Bash. The four tests replay recorded router responses and ping outcomes without starting Docker.
 
 ```bash
 git clone https://github.com/velisala535/network-test-automation-framework.git
-
 cd network-test-automation-framework/live-routing-lab
-```
-
-### Execute Offline Regression Tests
-
-```bash
 python3 -m venv .venv
 source .venv/bin/activate
-
 python -m pip install -r requirements-dev.txt
-
 python -m unittest -v test_live_validate
 ```
 
-### Execute Automated Quality Gate
+Expect `Ran 4 tests` and `OK`. The outage test passes when the validator reports exactly the eight failures listed above and exits with status 1.
 
-```bash
-bash quality_gate.sh
-```
+Run `bash quality_gate.sh` to enforce 100% measured statement and branch coverage for `live_validate.py`. The script also generates HTML and JSON coverage reports.
 
-Expected result:
+### Deploy the live lab
 
-```text
-Ran 4 tests
-
-OK
-
-Statements: 52
-Missed: 0
-Branches: 10
-Partial branches: 0
-Coverage: 100%
-
-QUALITY GATE: PASS
-```
-
-### Deploy Live Routing Infrastructure
-
-Prerequisites: Linux, Docker, Containerlab, and Python.
+From the same directory on Linux with Docker and Containerlab installed, deploy the three FRRouting routers.
 
 ```bash
 sudo containerlab deploy -t topology.repro.clab.yml
-
 sudo containerlab inspect -t topology.repro.clab.yml
 ```
 
-Allow routing protocols to converge before executing:
+Allow the routing sessions to establish, then run the validator.
 
 ```bash
 sudo python3 live_validate.py --lab routing-repro
 ```
 
-Expected healthy result:
+A healthy run reports `Passed: 12`, `Failed: 0` and `Overall: PASS`. The validator writes evidence to `evidence/repro/`.
 
-```text
-Total checks: 12
-Passed: 12
-Failed: 0
-Success rate: 100.00%
-Overall: PASS
-```
+The separate BGP timing script changes neighbor state on `clab-routing-lab-r2`. The deployment above uses `routing-repro`, so the timing script targets a different lab.
 
----
+## Explore the three labs
 
-## Repository Structure
+- **[Baseline routing](validate.py)** checks OSPF neighbor state and exact prefixes against the expected network state in synthetic snapshots. [Sample output](results.txt)
+- **[Advanced routing](advanced-routing-lab/)** compares synthetic snapshots before and after a change, checks BGP prefix minimums and generates HTML reports. The Netmiko collector uses mocks in tests. The Ansible playbook is an untested integration example. [Passing report](advanced-routing-lab/examples/pass.html) · [Regression report](advanced-routing-lab/examples/fail.html)
+- **[Live routing](live-routing-lab/)** runs OSPF and eBGP on FRRouting in Docker with Containerlab. Download the [HTML dashboard](live-routing-lab/network-assurance-dashboard.html) and open it locally to review the results.
 
-```text
-network-test-automation-framework/
-│
-├── .github/
-│   └── workflows/
-│
-├── advanced-routing-lab/
-│   ├── ansible/
-│   ├── fixtures/
-│   ├── examples/
-│   ├── tests/
-│   ├── routing.py
-│   └── collect.py
-│
-├── live-routing-lab/
-│   ├── configs/
-│   ├── evidence/
-│   ├── fixtures/
-│   ├── ci/
-│   ├── topology.clab.yml
-│   ├── topology.repro.clab.yml
-│   ├── live_validate.py
-│   ├── test_live_validate.py
-│   ├── bgp_recovery.py
-│   ├── generate_dashboard.py
-│   ├── quality_gate.sh
-│   ├── requirements-dev.txt
-│   ├── network-assurance-dashboard.html
-│   └── README.md
-│
-├── degraded/
-├── recovered/
-├── neighbor-degraded/
-├── intent.json
-├── validate.py
-├── test_validate.py
-└── README.md
-```
+## Automated tests and coverage
 
----
+GitHub Actions runs offline tests. The live router measurements come from separate Containerlab runs.
 
-## Engineering Roadmap
+| Suite | Recorded result | Coverage scope |
+|---|---|---|
+| [Advanced routing](advanced-routing-lab/test-results.txt) | 24 pytest tests passed | 100% statement coverage for `routing.py` and `collect.py` |
+| [Live validator](live-routing-lab/software-test-results.txt) | 4 unittest tests passed | [52 statements and 10 branches covered](live-routing-lab/coverage-results.txt) in `live_validate.py` |
 
-- [x] Baseline routing validation
-- [x] Advanced BGP and OSPF automation
-- [x] Pre-change and post-change comparison
-- [x] Containerized live routing infrastructure
-- [x] Policy-based route redistribution
-- [x] Network fault injection
-- [x] Network recovery validation
-- [x] Automated regression testing
-- [x] Validator coverage quality gates
-- [x] GitHub Actions integration
-- [x] Engineering dashboard
+[Quality gate output](live-routing-lab/quality-gate-results.txt) · [Validator workflow](.github/workflows/live-routing-tests.yml) · [Routing workflow](.github/workflows/routing-tests.yml) · [Merged pull request](https://github.com/velisala535/network-test-automation-framework/pull/1)
+
+## Planned work
+
 - [ ] Redundant multi-path network topology
 - [ ] EVPN-VXLAN data center lab
 - [ ] NETCONF and RESTCONF integration
@@ -400,33 +109,6 @@ network-test-automation-framework/
 - [ ] Prometheus and Grafana observability
 - [ ] Automated configuration compliance
 
----
-
-## Scope & Technical Integrity
-
-This repository is an independent network engineering portfolio project.
-
-The baseline and advanced routing labs use synthetic network snapshots. The live routing lab uses actual virtual FRRouting routers deployed in a controlled containerized environment.
-
-The advanced Netmiko collector is mock-tested, and the Ansible playbook is an unexecuted integration example.
-
-Coverage metrics apply to the specifically tested Python modules, not the entire repository.
-
-The linear routing topology demonstrates network failure detection and restoration rather than redundant-path high availability.
-
-No production infrastructure or customer performance claims are made.
-
----
-
 ## Author
 
-### Jayanth Velisala
-
-Network Engineering | Network Automation | Infrastructure Automation | NetDevOps | Network Reliability
-
-- GitHub: https://github.com/velisala535
-- LinkedIn: https://www.linkedin.com/in/jayanth-velisala
-
----
-
-**Building reproducible, automated, validated, and reliable network infrastructure through software-driven engineering.**
+Jayanth Velisala · [GitHub](https://github.com/velisala535) · [LinkedIn](https://www.linkedin.com/in/jayanth-velisala)
