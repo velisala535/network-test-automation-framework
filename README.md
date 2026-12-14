@@ -1,5 +1,7 @@
 # Python Network Automation | BGP & OSPF Live Network Assurance Framework
 
+[![Engineering Dashboard](https://img.shields.io/badge/View-Engineering_Dashboard-0284C7?style=for-the-badge&logo=github&logoColor=white)](https://velisala535.github.io/network-test-automation-framework/live-routing-lab/network-assurance-dashboard.html)
+
 ### Network Engineering | NetDevOps | Infrastructure Automation | Network Reliability
 
 ![Python](https://img.shields.io/badge/Python-Automation-3776AB?style=for-the-badge&logo=python&logoColor=white)
